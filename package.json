@@ -35,9 +35,9 @@
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "react-router-dom": "^7.17.0",
+    "react-router-dom": "^7.18.7",
     "vite": "^6.2.3",
-    "ws": "^8.21.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
