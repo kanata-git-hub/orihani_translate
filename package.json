@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:security": "node --experimental-strip-types --test tests/security.test.ts tests/auth-fetch.test.cjs",
+    "test:security": "node --experimental-strip-types --test tests/security.test.ts tests/auth-fetch.test.cjs && git apply --check --whitespace=nowarn typed-input.patch",
     "test:history": "node --experimental-strip-types --test tests/translationHistory.test.ts",
     "test:rules": "node --test tests/firestore-security.cjs"
   },
