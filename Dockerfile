@@ -28,5 +28,4 @@ ENV NODE_ENV=production
 EXPOSE 8080
 ENV PORT=8080
 
-COPY --from=build /app/oriSynthetic.mjs ./oriSynthetic.mjs
-CMD ["node","--import","./oriSynthetic.mjs","--max-old-space-size=256","--experimental-strip-types","server.ts"]
+CMD ["npm", "start"]

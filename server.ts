@@ -12,7 +12,7 @@ import { fileURLToPath } from "url";
 import http from "http";
 import dotenv from "dotenv";
 import { WebSocketServer, WebSocket } from "ws";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -210,9 +210,14 @@ Pronunciation Guide Rules:
                systemPrompt += `\n----------------------------\nEnsure the translation flows naturally as a realistic dialogue response based on this context.`;
             }
 
+            // Restrict the new text model to typed input with speech playback explicitly off.
+            // Keep the existing model for spoken output and legacy clients.
+            const textOnly = msg.type === "process_text" && msg.ttsEnabled === false &&
+              typeof msg.text === "string" && !msg.audio && !msg.audioData;
             responseStream = await fetchWithBackoff(signal => ai.models.generateContentStream({
-              model: "gemini-3.6-flash",
+              model: textOnly ? "gemini-4-hydrogen" : "gemini-3.6-flash",
               config: {
+                ...(textOnly ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
                 abortSignal: signal,
                 systemInstruction: systemPrompt,
                 responseMimeType: "application/json"
@@ -436,7 +441,7 @@ Return a strict JSON object with this exact structure:
 }`;
 
       const response = await fetchWithBackoff(signal => ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-4-hydrogen",
         contents: [{
           role: "user",
           parts: [
@@ -447,6 +452,7 @@ Return a strict JSON object with this exact structure:
           ]
         }],
         config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           abortSignal: signal,
           responseMimeType: "application/json",
           responseSchema: {
@@ -595,9 +601,10 @@ Return a strict JSON object with this exact structure:
 }`;
 
       const response = await fetchWithBackoff(signal => ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-4-hydrogen",
         contents: [{ role: "user", parts: [{ text: systemPrompt }] }],
         config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           abortSignal: signal,
           responseMimeType: "application/json"
         }
