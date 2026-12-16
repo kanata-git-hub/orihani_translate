@@ -1,0 +1,19 @@
+--- a/server.ts
++++ b/server.ts
+@@ -211,12 +211,11 @@
+             }
+ 
+-            // Restrict the new text model to typed input with speech playback explicitly off.
+-            // Keep the existing model for spoken output and legacy clients.
+-            const textOnly = msg.type === "process_text" && msg.ttsEnabled === false &&
++            // Read-aloud only controls TTS. Typed input uses Hydrogen in both modes.
++            const typedInput = msg.type === "process_text" &&
+               typeof msg.text === "string" && !msg.audio && !msg.audioData;
+             responseStream = await fetchWithBackoff(signal => ai.models.generateContentStream({
+-              model: textOnly ? "gemini-4-hydrogen" : "gemini-3.6-flash",
++              model: typedInput ? "gemini-4-hydrogen" : "gemini-3.6-flash",
+               config: {
+-                ...(textOnly ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
++                ...(typedInput ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
+                 abortSignal: signal,
+                 systemInstruction: systemPrompt,
